@@ -1,58 +1,5 @@
 # subtitle-download
 
-Command-line tool that searches [titrari.ro](https://www.titrari.ro) for movie subtitles, ranks the hits against the video, and saves the chosen subtitle next to the movie file.
-
-Give it a release filename such as `The.Matrix.1999.1080p.BluRay.x264.mkv`. It strips scene tags, searches, prefers the closest title and frame rate, downloads the archive, and writes `The.Matrix.1999.1080p.BluRay.x264.srt` (or `.ass`, `.ssa`, `.sub`, `.smi`) into the same directory.
-
-## Requirements
-
-- Network access to titrari.ro
-- [Rust](https://www.rust-lang.org/) 1.80 or newer, only if you build from source
-
-Optional tools, used only when a download needs them:
-
-| Tool | Used for |
-| --- | --- |
-| `ffprobe` (FFmpeg) | Read the movie frame rate so results can be ranked and filtered |
-| `unrar` | Extract RAR archives |
-| `7z` or `7zz` (7-Zip) | Extract 7z archives |
-| `unar` and `lsar` | Extract ACE archives |
-
-Zip archives and plain subtitle files are handled by the program itself. Without `ffprobe`, the search still runs and frame-rate matching is skipped.
-
-On macOS:
-
-```sh
-brew install ffmpeg unrar sevenzip unar
-```
-
-## Install
-
-Download a build from the [GitHub releases](https://github.com/ovisan/subtitle-download/releases):
-
-| Platform | Archive |
-| --- | --- |
-| Linux x86_64 | `subtitle-download-<version>-x86_64-linux.tar.gz` |
-| Windows x86_64 | `subtitle-download-<version>-x86_64-windows.zip` |
-
-The Linux archive contains a static `subtitle-download` binary. The Windows archive contains `subtitle-download.exe`. Each archive has a matching `.sha256` file. Put the binary on your `PATH`.
-
-To build from a clone instead:
-
-```sh
-cargo install --path .
-```
-
-Or:
-
-```sh
-cargo build --release
-```
-
-The binary is `target/release/subtitle-download` (and `subtitle-download.exe` on Windows).
-
-A release is published when a `v*` tag is pushed, for example `v0.1.0`. The tag version should match `version` in `Cargo.toml`.
-
 ## Usage
 
 ```sh
@@ -100,6 +47,57 @@ subtitle-download -i ~/Movies/The.Matrix.1999.1080p.BluRay.mkv
 | `--pages <N>` | Result pages to fetch, from 1 to 10. Each page has up to 20 entries. Default: `1`. |
 
 `--movie-file` and the positional movie path cannot be passed together. A second positional argument is rejected; pass the title with `--movie-name`.
+
+The command searches [titrari.ro](https://www.titrari.ro), ranks the hits against the video, and saves the chosen subtitle next to the movie file. A name such as `The.Matrix.1999.1080p.BluRay.x264.mkv` becomes a search for that movie, and the subtitle is written beside it as `.srt`, `.ass`, `.ssa`, `.sub`, or `.smi`.
+
+## Install
+
+Download a build from the [GitHub releases](https://github.com/ovisan/subtitle-download/releases):
+
+| Platform | Archive |
+| --- | --- |
+| Linux x86_64 | `subtitle-download-<version>-x86_64-linux.tar.gz` |
+| Windows x86_64 | `subtitle-download-<version>-x86_64-windows.zip` |
+
+The Linux archive contains a static `subtitle-download` binary. The Windows archive contains `subtitle-download.exe`. Each archive has a matching `.sha256` file. Put the binary on your `PATH`.
+
+To build from a clone instead:
+
+```sh
+cargo install --path .
+```
+
+Or:
+
+```sh
+cargo build --release
+```
+
+The binary is `target/release/subtitle-download` (and `subtitle-download.exe` on Windows).
+
+A release is published when a `v*` tag is pushed, for example `v0.1.0`. The tag version should match `version` in `Cargo.toml`.
+
+## Requirements
+
+- Network access to titrari.ro
+- [Rust](https://www.rust-lang.org/) 1.80 or newer, only if you build from source
+
+Optional tools, used only when a download needs them:
+
+| Tool | Used for |
+| --- | --- |
+| `ffprobe` (FFmpeg) | Read the movie frame rate so results can be ranked and filtered |
+| `unrar` | Extract RAR archives |
+| `7z` or `7zz` (7-Zip) | Extract 7z archives |
+| `unar` and `lsar` | Extract ACE archives |
+
+Zip archives and plain subtitle files are handled by the program itself. Without `ffprobe`, the search still runs and frame-rate matching is skipped.
+
+On macOS:
+
+```sh
+brew install ffmpeg unrar sevenzip unar
+```
 
 ## How a download is chosen
 
