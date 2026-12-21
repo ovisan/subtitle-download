@@ -16,15 +16,19 @@ jobs:
           - name: linux-x86_64
             os: ubuntu-latest
             target: x86_64-unknown-linux-musl
-            binary: subtitle_fetcher
+            binary: subtitle-download
             suffix: x86_64-linux.tar.gz
           - name: windows-x86_64
             os: windows-latest
             target: x86_64-pc-windows-msvc
-            binary: subtitle_fetcher.exe
+            binary: subtitle-download.exe
             suffix: x86_64-windows.zip
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install the musl C toolchain
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -36,9 +40,13 @@ jobs:
 
       - name: Test
         run: cargo test --locked --target ${{ matrix.target }}
+        env:
+          CC_x86_64_unknown_linux_musl: musl-gcc
 
       - name: Build
         run: cargo build --locked --release --target ${{ matrix.target }}
+        env:
+          CC_x86_64_unknown_linux_musl: musl-gcc
 
       - name: Package
         shell: bash
@@ -46,7 +54,7 @@ jobs:
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
           binary="target/${{ matrix.target }}/release/${{ matrix.binary }}"
-          asset="subtitle_fetcher-${version}-${{ matrix.suffix }}"
+          asset="subtitle-download-${version}-${{ matrix.suffix }}"
           stage="$(mktemp -d)"
           cp "$binary" "$stage/"
           if [[ "$asset" == *.zip ]]; then
@@ -66,8 +74,8 @@ jobs:
         with:
           name: ${{ matrix.name }}
           path: |
-            subtitle_fetcher-*
-            subtitle_fetcher-*.sha256
+            subtitle-download-*
+            subtitle-download-*.sha256
           if-no-files-found: error
 
   release:
@@ -89,10 +97,10 @@ jobs:
         with:
           files: dist/*
           body: |
-            Prebuilt `subtitle_fetcher` binaries.
+            Prebuilt `subtitle-download` binaries.
 
             - Linux x86_64: static binary in the `.tar.gz` archive. No system OpenSSL is required.
-            - Windows x86_64: `subtitle_fetcher.exe` in the `.zip` archive.
+            - Windows x86_64: `subtitle-download.exe` in the `.zip` archive.
 
             Frame-rate matching still needs `ffprobe`. RAR, 7z, and ACE archives still need `unrar`, `7z`/`7zz`, or `unar`/`lsar`.
         env:

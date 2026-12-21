@@ -1,4 +1,4 @@
-# subtitle_fetcher
+# subtitle-download
 
 Command-line tool that searches [titrari.ro](https://www.titrari.ro) for movie subtitles, ranks the hits against the video, and saves the chosen subtitle next to the movie file.
 
@@ -32,10 +32,10 @@ Download a build from the [GitHub releases](https://github.com/ovisan/subtitle-d
 
 | Platform | Archive |
 | --- | --- |
-| Linux x86_64 | `subtitle_fetcher-<version>-x86_64-linux.tar.gz` |
-| Windows x86_64 | `subtitle_fetcher-<version>-x86_64-windows.zip` |
+| Linux x86_64 | `subtitle-download-<version>-x86_64-linux.tar.gz` |
+| Windows x86_64 | `subtitle-download-<version>-x86_64-windows.zip` |
 
-The Linux archive contains a static `subtitle_fetcher` binary. The Windows archive contains `subtitle_fetcher.exe`. Each archive has a matching `.sha256` file. Put the binary on your `PATH`.
+The Linux archive contains a static `subtitle-download` binary. The Windows archive contains `subtitle-download.exe`. Each archive has a matching `.sha256` file. Put the binary on your `PATH`.
 
 To build from a clone instead:
 
@@ -49,26 +49,26 @@ Or:
 cargo build --release
 ```
 
-The binary is `target/release/subtitle_fetcher` (and `subtitle_fetcher.exe` on Windows).
+The binary is `target/release/subtitle-download` (and `subtitle-download.exe` on Windows).
 
 A release is published when a `v*` tag is pushed, for example `v0.1.0`. The tag version should match `version` in `Cargo.toml`.
 
 ## Usage
 
 ```sh
-subtitle_fetcher [OPTIONS] [MOVIE_FILE]
+subtitle-download [OPTIONS] [MOVIE_FILE]
 ```
 
 Download English subtitles for a local file. The movie name is taken from the filename.
 
 ```sh
-subtitle_fetcher ~/Movies/Inception.2010.1080p.BluRay.mkv
+subtitle-download ~/Movies/Inception.2010.1080p.BluRay.mkv
 ```
 
 The same file, with an explicit title and Romanian subtitles:
 
 ```sh
-subtitle_fetcher --movie-file ~/Movies/Inception.2010.1080p.BluRay.mkv \
+subtitle-download --movie-file ~/Movies/Inception.2010.1080p.BluRay.mkv \
   --movie-name "Inception" \
   --language ro
 ```
@@ -76,13 +76,13 @@ subtitle_fetcher --movie-file ~/Movies/Inception.2010.1080p.BluRay.mkv \
 List ranked matches without downloading. A movie file is optional in this mode.
 
 ```sh
-subtitle_fetcher --movie-name "The Matrix" --language en --list
+subtitle-download --movie-name "The Matrix" --language en --list
 ```
 
 Pick one result, and one file inside the archive, yourself. Press Enter to accept the first choice. End the input to cancel.
 
 ```sh
-subtitle_fetcher -i ~/Movies/The.Matrix.1999.1080p.BluRay.mkv
+subtitle-download -i ~/Movies/The.Matrix.1999.1080p.BluRay.mkv
 ```
 
 ### Options

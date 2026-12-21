@@ -2,7 +2,7 @@ use clap::Parser;
 use std::path::{Path, PathBuf};
 
 #[derive(Parser, Debug)]
-#[command(name = "subtitle_fetcher")]
+#[command(name = "subtitle-download")]
 #[command(version)]
 #[command(about = "Fetch subtitles for movies from titrari.ro")]
 pub struct Args {
@@ -66,20 +66,20 @@ mod tests {
 
     #[test]
     fn accepts_common_positional_movie_file() {
-        let args = Args::try_parse_from(["subtitle_fetcher", "movie.mkv"]).unwrap();
+        let args = Args::try_parse_from(["subtitle-download", "movie.mkv"]).unwrap();
         assert_eq!(args.file(), Some(Path::new("movie.mkv")));
         assert_eq!(args.name(), None);
     }
 
     #[test]
     fn rejects_ambiguous_second_positional() {
-        assert!(Args::try_parse_from(["subtitle_fetcher", "movie.mkv", "Movie Name"]).is_err());
+        assert!(Args::try_parse_from(["subtitle-download", "movie.mkv", "Movie Name"]).is_err());
     }
 
     #[test]
     fn accepts_name_only_list_and_safety_flags() {
         let args = Args::try_parse_from([
-            "subtitle_fetcher",
+            "subtitle-download",
             "--movie-name",
             "Inception",
             "--list",
