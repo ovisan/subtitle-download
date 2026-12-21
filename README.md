@@ -28,7 +28,7 @@ brew install ffmpeg unrar sevenzip unar
 
 ## Install
 
-Download a build from the [GitHub releases](https://github.com/ovisan/subtitle/releases):
+Download a build from the [GitHub releases](https://github.com/ovisan/subtitle-download/releases):
 
 | Platform | Archive |
 | --- | --- |
