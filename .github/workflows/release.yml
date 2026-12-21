@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.*"
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            binary: subtitle_fetcher
+            suffix: x86_64-linux.tar.gz
+          - name: windows-x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            binary: subtitle_fetcher.exe
+            suffix: x86_64-windows.zip
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Test
+        run: cargo test --locked --target ${{ matrix.target }}
+
+      - name: Build
+        run: cargo build --locked --release --target ${{ matrix.target }}
+
+      - name: Package
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          binary="target/${{ matrix.target }}/release/${{ matrix.binary }}"
+          asset="subtitle_fetcher-${version}-${{ matrix.suffix }}"
+          stage="$(mktemp -d)"
+          cp "$binary" "$stage/"
+          if [[ "$asset" == *.zip ]]; then
+            tar -a -cf "$asset" -C "$stage" .
+          else
+            if ! ldd "$binary" 2>&1 | grep -q "not a dynamic executable"; then
+              echo "Linux release binary must be statically linked" >&2
+              ldd "$binary" >&2 || true
+              file "$binary" >&2 || true
+              exit 1
+            fi
+            tar -czf "$asset" -C "$stage" .
+          fi
+          sha256sum "$asset" | tee "${asset}.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            subtitle_fetcher-*
+            subtitle_fetcher-*.sha256
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List release assets
+        run: find dist -type f -print
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          body: |
+            Prebuilt `subtitle_fetcher` binaries.
+
+            - Linux x86_64: static binary in the `.tar.gz` archive. No system OpenSSL is required.
+            - Windows x86_64: `subtitle_fetcher.exe` in the `.zip` archive.
+
+            Frame-rate matching still needs `ffprobe`. RAR, 7z, and ACE archives still need `unrar`, `7z`/`7zz`, or `unar`/`lsar`.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

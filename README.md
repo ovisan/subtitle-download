@@ -6,8 +6,8 @@ Give it a release filename such as `The.Matrix.1999.1080p.BluRay.x264.mkv`. It s
 
 ## Requirements
 
-- [Rust](https://www.rust-lang.org/) 1.80 or newer (Cargo)
 - Network access to titrari.ro
+- [Rust](https://www.rust-lang.org/) 1.80 or newer, only if you build from source
 
 Optional tools, used only when a download needs them:
 
@@ -28,19 +28,30 @@ brew install ffmpeg unrar sevenzip unar
 
 ## Install
 
-From a clone of this repository:
+Download a build from the [GitHub releases](https://github.com/ovisan/subtitle/releases):
+
+| Platform | Archive |
+| --- | --- |
+| Linux x86_64 | `subtitle_fetcher-<version>-x86_64-linux.tar.gz` |
+| Windows x86_64 | `subtitle_fetcher-<version>-x86_64-windows.zip` |
+
+The Linux archive contains a static `subtitle_fetcher` binary. The Windows archive contains `subtitle_fetcher.exe`. Each archive has a matching `.sha256` file. Put the binary on your `PATH`.
+
+To build from a clone instead:
 
 ```sh
 cargo install --path .
 ```
 
-Or build without installing:
+Or:
 
 ```sh
 cargo build --release
 ```
 
-The binary is `subtitle_fetcher` (`target/release/subtitle_fetcher` after a release build).
+The binary is `target/release/subtitle_fetcher` (and `subtitle_fetcher.exe` on Windows).
+
+A release is published when a `v*` tag is pushed, for example `v0.1.0`. The tag version should match `version` in `Cargo.toml`.
 
 ## Usage
 

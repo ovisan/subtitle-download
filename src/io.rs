@@ -52,7 +52,7 @@ pub(crate) fn wait_capped(mut child: Child, max_output_bytes: usize) -> Result<O
 mod tests {
     use super::*;
     use std::io::Cursor;
-    use std::process::{Command, Stdio};
+    use std::process::{Child, Command, Stdio};
 
     #[test]
     fn read_limited_accepts_input_at_the_limit() {
@@ -66,15 +66,23 @@ mod tests {
         assert!(err.to_string().contains('4'));
     }
 
-    #[test]
-    fn wait_capped_bounds_command_output() {
-        let child = Command::new("sh")
-            .args(["-c", "printf 12345"])
+    fn spawn_overflow_writer() -> Child {
+        let mut command = Command::new(if cfg!(windows) { "powershell" } else { "sh" });
+        if cfg!(windows) {
+            command.args(["-NoProfile", "-Command", "[Console]::Out.Write('12345')"]);
+        } else {
+            command.args(["-c", "printf 12345"]);
+        }
+        command
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
-            .unwrap();
-        let err = wait_capped(child, 4).unwrap_err();
+            .unwrap()
+    }
+
+    #[test]
+    fn wait_capped_bounds_command_output() {
+        let err = wait_capped(spawn_overflow_writer(), 4).unwrap_err();
         assert!(err.to_string().contains('4'));
     }
 }
