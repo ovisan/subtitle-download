@@ -63,9 +63,12 @@ Descarcă o compilare din [versiunile GitHub](https://github.com/ovisan/subtitle
 | Platformă | Arhivă |
 | --- | --- |
 | Linux x86_64 | `subtitle-download-<version>-x86_64-linux.tar.gz` |
+| macOS Apple Silicon | `subtitle-download-<version>-aarch64-macos.tar.gz` |
 | Windows x86_64 | `subtitle-download-<version>-x86_64-windows.zip` |
 
-Arhiva Linux conține binarul static `subtitle-download`. Arhiva Windows conține `subtitle-download.exe`. Fiecare arhivă are un fișier `.sha256` pereche. Pune binarul în `PATH`.
+Arhiva Linux conține binarul static `subtitle-download`. Arhiva macOS este pentru Apple Silicon și conține `subtitle-download`. Arhiva Windows conține `subtitle-download.exe`. Fiecare arhivă are un fișier `.sha256` pereche. Pune binarul în `PATH`.
+
+Binarul de macOS nu este notarizat. Dacă macOS îl blochează după descărcare, rulează `xattr -d com.apple.quarantine subtitle-download`.
 
 Ca să compilezi dintr-o clonă:
 
@@ -190,9 +193,12 @@ Download a build from the [GitHub releases](https://github.com/ovisan/subtitle-d
 | Platform | Archive |
 | --- | --- |
 | Linux x86_64 | `subtitle-download-<version>-x86_64-linux.tar.gz` |
+| macOS Apple Silicon | `subtitle-download-<version>-aarch64-macos.tar.gz` |
 | Windows x86_64 | `subtitle-download-<version>-x86_64-windows.zip` |
 
-The Linux archive contains a static `subtitle-download` binary. The Windows archive contains `subtitle-download.exe`. Each archive has a matching `.sha256` file. Put the binary on your `PATH`.
+The Linux archive contains a static `subtitle-download` binary. The macOS archive is for Apple Silicon and contains `subtitle-download`. The Windows archive contains `subtitle-download.exe`. Each archive has a matching `.sha256` file. Put the binary on your `PATH`.
+
+The macOS binary is not notarized. If macOS blocks it after download, run `xattr -d com.apple.quarantine subtitle-download`.
 
 To build from a clone instead:
 
