@@ -60,9 +60,16 @@ jobs:
           if [[ "$asset" == *.zip ]]; then
             tar -a -cf "$asset" -C "$stage" .
           else
-            if ! ldd "$binary" 2>&1 | grep -q "not a dynamic executable"; then
+            ldd_out="$(ldd "$binary" 2>&1 || true)"
+            if printf '%s\n' "$ldd_out" | grep -q '=>'; then
               echo "Linux release binary must be statically linked" >&2
-              ldd "$binary" >&2 || true
+              printf '%s\n' "$ldd_out" >&2
+              file "$binary" >&2 || true
+              exit 1
+            fi
+            if ! printf '%s\n' "$ldd_out" | grep -Eq 'statically linked|not a dynamic executable'; then
+              echo "Could not confirm the Linux binary is static" >&2
+              printf '%s\n' "$ldd_out" >&2
               file "$binary" >&2 || true
               exit 1
             fi
